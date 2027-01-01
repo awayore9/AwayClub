@@ -1,11 +1,16 @@
 export default {fetch(req,env){
  const path=new URL(req.url).pathname;
- if(path==='/')return new Response('Away Club V6 · ready');
+ if(path==='/')return new Response('Away Club V6.2 · ready');
  if(!/^\/[A-F0-9]{10}$/.test(path)||req.headers.get('Upgrade')?.toLowerCase()!=='websocket'||req.headers.get('Origin')!=='https://awayore9.github.io')return new Response('Forbidden',{status:403});
  return env.ROOMS.get(env.ROOMS.idFromName(path)).fetch(req)
 }};
 export class Room {
- constructor(ctx){this.ctx=ctx}
+ constructor(ctx){
+  this.ctx=ctx;
+  ctx.setWebSocketAutoResponse(
+    new WebSocketRequestResponsePair('ping','pong')
+  );
+}
  get sockets(){return this.ctx.getWebSockets().filter(s=>s.readyState===1)}
  fetch(req){
  const host=new URL(req.url).searchParams.has('host'),list=this.sockets;
